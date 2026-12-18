@@ -26,7 +26,6 @@ return new class extends Migration
             $table->string('gate');
             $table->string('section');
             $table->string('seats');
-            $table->string('payment_method');
             $table->timestamps();
         });
     }

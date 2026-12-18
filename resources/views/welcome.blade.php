@@ -46,17 +46,12 @@
                     },
                     animation: {
                         'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
-                        'float': 'floating 4s ease-in-out infinite',
                         'gradient-x': 'gradientX 8s ease infinite',
                     },
                     keyframes: {
                         pulseGlow: {
                             '0%, 100%': { filter: 'drop-shadow(0 0 15px rgba(255, 95, 162, 0.6))' },
                             '50%': { filter: 'drop-shadow(0 0 30px rgba(252, 200, 155, 0.8))' },
-                        },
-                        floating: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-10px)' },
                         },
                         gradientX: {
                             '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
@@ -159,7 +154,6 @@
                 <div class="whitespace-nowrap">
                     <div class="flex items-center space-x-1.5">
                         <span class="font-display font-extrabold text-xl tracking-tighter text-white">TWICE</span>
-                        <span class="text-[10px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded bg-twice-magenta/30 text-twice-apricot border border-twice-magenta/50">LIVE</span>
                     </div>
                     <p class="text-[9px] tracking-widest uppercase text-slate-400 font-semibold">Ready To Be World Tour</p>
                 </div>
@@ -243,16 +237,6 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center max-w-4xl mx-auto">
-                <!-- Tour Header Pills -->
-                <div class="inline-flex items-center space-x-3 bg-white/5 border border-white/15 px-4 py-2 rounded-full mb-6 backdrop-blur-md">
-                    <span class="w-2.5 h-2.5 rounded-full bg-twice-magenta animate-ping"></span>
-                    <span class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-slate-300">
-                        JYP ENTERTAINMENT OFFICIAL WORLD TOUR
-                    </span>
-                    <span class="text-white/30">•</span>
-                    <span class="text-xs sm:text-sm font-bold text-twice-apricot">STADIUM ENCORE</span>
-                </div>
-
                 <!-- Giant Title -->
                 <h1 class="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight leading-none mb-6">
                     TWICE 5<sup class="text-2xl sm:text-4xl text-twice-magenta">TH</sup> WORLD TOUR
@@ -812,12 +796,6 @@
                                 <span>Confirm &amp; Generate E-Ticket</span>
                             </button>
                         </form>
-
-                        <div class="flex items-center justify-center space-x-4 text-[11px] text-slate-400 pt-2 border-t border-white/5">
-                            <span class="flex items-center"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> 256-Bit SSL Encrypted</span>
-                            <span>•</span>
-                            <span>Official JYP Licensing</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -1092,7 +1070,7 @@
 
     <!-- REALISTIC POPUP MODAL: OFFICIAL TWICE CONCERT E-TICKET -->
     <div id="ticketModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="relative w-full max-w-lg my-8 animate-float">
+        <div class="relative w-full max-w-lg my-8">
             <!-- Close Button -->
             <button type="button" onclick="closeTicketModal()" class="absolute -top-3 -right-3 z-30 w-10 h-10 rounded-full bg-twice-surface border border-white/20 text-white flex items-center justify-center hover:bg-twice-magenta transition shadow-xl">
                 <i class="fa-solid fa-xmark text-sm"></i>
