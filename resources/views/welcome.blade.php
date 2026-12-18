@@ -786,30 +786,6 @@
                                 <input type="tel" id="phoneNum" required placeholder="+62 812 3456 7890" value="+62 812 9876 5432" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
                             </div>
 
-                            <!-- Payment Method Picker -->
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider font-bold text-slate-300 mb-2">
-                                    Payment Method
-                                </label>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <label class="cursor-pointer border border-twice-magenta/40 bg-twice-magenta/10 rounded-xl p-2.5 text-center flex flex-col items-center justify-center text-xs font-semibold text-white hover:bg-twice-magenta/20 transition">
-                                        <input type="radio" name="paymentMethod" value="Credit Card" checked class="sr-only">
-                                        <i class="fa-regular fa-credit-card text-base text-twice-apricot mb-1"></i>
-                                        <span>Credit Card</span>
-                                    </label>
-                                    <label class="cursor-pointer border border-white/10 bg-white/5 rounded-xl p-2.5 text-center flex flex-col items-center justify-center text-xs font-semibold text-slate-300 hover:bg-white/10 transition">
-                                        <input type="radio" name="paymentMethod" value="Virtual Account" class="sr-only">
-                                        <i class="fa-solid fa-building-columns text-base text-slate-400 mb-1"></i>
-                                        <span>VA / Bank</span>
-                                    </label>
-                                    <label class="cursor-pointer border border-white/10 bg-white/5 rounded-xl p-2.5 text-center flex flex-col items-center justify-center text-xs font-semibold text-slate-300 hover:bg-white/10 transition">
-                                        <input type="radio" name="paymentMethod" value="E-Wallet" class="sr-only">
-                                        <i class="fa-solid fa-wallet text-base text-slate-400 mb-1"></i>
-                                        <span>QRIS / Wallet</span>
-                                    </label>
-                                </div>
-                            </div>
-
                             <!-- Price Breakdown Subtotal -->
                             <div class="pt-4 border-t border-white/10 space-y-2 text-xs">
                                 <div class="flex justify-between text-slate-400">
@@ -1852,7 +1828,6 @@
                 section: ticket.section,
                 seats: ticket.seats,
                 refNumber: ticket.booking_reference,
-                paymentMethod: ticket.payment_method,
             };
         }
 
@@ -1979,7 +1954,7 @@
             }
         }
 
-        // Handle Checkout Form Submission with Supabase Realtime DB + Laravel Email Sync
+        // Handle Checkout Form Submission directly to Supabase
         async function handleCheckout(e) {
             e.preventDefault();
 
@@ -1992,7 +1967,6 @@
             const email = document.getElementById('emailAddr').value.trim();
             const onceId = document.getElementById('onceId').value.trim();
             const phone = document.getElementById('phoneNum').value.trim();
-            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Credit Card';
 
             if (!fullName || !email || !onceId || !phone) {
                 alert('Please complete all required fields.');
@@ -2025,7 +1999,6 @@
                 const tax = Math.round(baseSubtotal * 0.10);
                 const grandTotal = baseSubtotal + fee + tax;
 
-                // 1. Insert into Supabase Realtime Database (trigger atomically decrements seats & broadcasts)
                 const { data: sbTicket, error: sbError } = await sb
                     .from('ticket_registrations')
                     .insert({
@@ -2042,8 +2015,7 @@
                         currency: currentCurrency,
                         gate: tier.gate,
                         section: tier.section,
-                        seats: seatsStr,
-                        payment_method: paymentMethod
+                        seats: seatsStr
                     })
                     .select()
                     .single();
@@ -2053,57 +2025,13 @@
                     return;
                 }
 
-                // 2. Mirror to Laravel backend & trigger confirmation email
-                let emailSent = true;
-                let backendMessage = 'Concert registration successful! Official E-Ticket saved to your account.';
-                try {
-                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                    const response = await fetch('{{ route('ticket.register') }}', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken
-                        },
-                        body: JSON.stringify({
-                            name: fullName,
-                            email: email,
-                            phone: phone,
-                            once_id: onceId,
-                            ticket_tier: selectedTierKey,
-                            quantity: ticketQty,
-                            payment_method: paymentMethod,
-                            currency: currentCurrency,
-                            booking_reference: sbTicket.booking_reference,
-                            seats: sbTicket.seats
-                        })
-                    });
-                    const data = await response.json();
-                    if (response.ok && data.success) {
-                        emailSent = data.email_sent !== false;
-                        backendMessage = data.message || backendMessage;
-                    }
-                } catch (mailErr) {
-                    console.warn('Laravel email mirror warning:', mailErr);
-                }
-
-                // 3. Refresh local list & display Ticket Modal
                 await loadUserTickets();
                 selectActiveTicket(sbTicket);
                 triggerConfetti();
                 openTicketModal();
-
-                setTimeout(() => {
-                    if (!emailSent) {
-                        alert('Ticket reserved, but email delivery failed or was logged.');
-                    } else {
-                        alert(backendMessage);
-                    }
-                }, 400);
-
             } catch (err) {
                 console.error(err);
-                alert('Connection error occurred while processing registration: ' + err.message);
+                alert('Connection error: ' + err.message);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
