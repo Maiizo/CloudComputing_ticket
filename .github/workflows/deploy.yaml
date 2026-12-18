@@ -22,11 +22,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Build Vite Assets
         run: |
-          npm ci || npm install
+          rm -f package-lock.json
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Upload Built Assets Artifact
@@ -65,6 +66,7 @@ jobs:
 
             # Build Vite assets directly on server if npm exists
             if command -v npm &> /dev/null; then
+              rm -f package-lock.json
               npm install --no-audit --no-fund
               npm run build
             fi
