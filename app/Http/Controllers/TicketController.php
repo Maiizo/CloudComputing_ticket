@@ -60,23 +60,35 @@ class TicketController extends Controller
             'quantity' => 'required|integer|min:1|max:4',
             'payment_method' => 'nullable|string|max:100',
             'currency' => 'nullable|string|max:10',
+            'booking_reference' => 'nullable|string|max:64',
+            'seats' => 'nullable|string|max:100',
         ]);
 
         $tierKey = $validated['ticket_tier'];
         $tierConfig = $this->tierDetails[$tierKey];
 
-        // Generate unique booking reference
-        do {
-            $bookingRef = 'TWICE-JIS-2026-' . random_int(1000, 9999);
-        } while (TicketRegistration::where('booking_reference', $bookingRef)->exists());
+        // Use client-supplied Supabase booking reference if provided and unique locally
+        $requestedRef = isset($validated['booking_reference']) ? trim($validated['booking_reference']) : '';
+        if ($requestedRef !== '' && !TicketRegistration::where('booking_reference', $requestedRef)->exists()) {
+            $bookingRef = $requestedRef;
+        } else {
+            do {
+                $bookingRef = 'TWICE-JIS-2026-' . random_int(1000, 9999);
+            } while (TicketRegistration::where('booking_reference', $bookingRef)->exists());
+        }
 
-        // Allocate seat rows and numbers
-        $rowLetter = ['A', 'B', 'C', 'D', 'E'][random_int(0, 4)];
-        $seatStart = random_int(1, 30);
+        // Allocate seat rows and numbers (or preserve client-supplied seat assignment)
         $qty = (int) $validated['quantity'];
-        $seatsStr = $qty > 1
-            ? "ROW {$rowLetter}: {$seatStart} - " . ($seatStart + $qty - 1)
-            : "ROW {$rowLetter}: {$seatStart}";
+        $requestedSeats = isset($validated['seats']) ? trim($validated['seats']) : '';
+        if ($requestedSeats !== '') {
+            $seatsStr = $requestedSeats;
+        } else {
+            $rowLetter = ['A', 'B', 'C', 'D', 'E'][random_int(0, 4)];
+            $seatStart = random_int(1, 30);
+            $seatsStr = $qty > 1
+                ? "ROW {$rowLetter}: {$seatStart} - " . ($seatStart + $qty - 1)
+                : "ROW {$rowLetter}: {$seatStart}";
+        }
 
         // Calculate pricing
         $baseSubtotal = $tierConfig['base_price'] * $qty;

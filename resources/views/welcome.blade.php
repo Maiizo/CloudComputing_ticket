@@ -18,6 +18,9 @@
     <!-- Canvas Confetti for Celebration -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
+    <!-- Supabase JS Client v2 (Auth + Realtime Database) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Tailwind CSS with Custom Config -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -145,83 +148,84 @@
 </head>
 <body class="bg-twice-dark text-slate-100 font-sans selection:bg-twice-magenta selection:text-white antialiased min-h-screen overflow-x-hidden">
 
-    <!-- Top Flash Announcement Bar -->
-    <aside aria-label="Announcement" class="bg-gradient-to-r from-twice-magentaDark via-twice-magenta to-twice-apricot text-white py-2 px-4 text-xs md:text-sm font-semibold tracking-wide">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-2 truncate">
-                <span class="bg-black/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-bold">VIP Live</span>
-                <span class="truncate">🌟 ONCE 4th Gen Official Presale active! VIP Soundcheck is at <strong>8% remaining</strong>.</span>
-            </div>
-            <div class="hidden sm:flex items-center space-x-4 text-xs font-bold">
-                <span class="flex items-center"><i class="fa-solid fa-bolt text-yellow-300 mr-1.5 animate-bounce"></i> Real-Time Seat Lock Enabled</span>
-                <span class="text-white/40">|</span>
-                <button type="button" onclick="scrollToSection('booking')" class="underline hover:text-black transition">Direct Buy &rarr;</button>
-            </div>
-        </div>
-    </aside>
-
     <!-- Navigation Header -->
     <header class="sticky top-0 z-50 glass-panel border-b border-white/10 backdrop-blur-xl">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <!-- Brand Logo -->
-            <a href="#" class="flex items-center space-x-3 group">
-                <div class="w-11 h-11 rounded-2xl twice-gradient-bg flex items-center justify-center shadow-lg shadow-twice-magenta/30 group-hover:scale-105 transition transform">
-                    <i class="fa-solid fa-candy-cane text-white text-xl transform -rotate-12"></i>
+            <a href="#" class="flex items-center space-x-2.5 group shrink-0">
+                <div class="w-10 h-10 rounded-xl twice-gradient-bg flex items-center justify-center shadow-lg shadow-twice-magenta/30 group-hover:scale-105 transition transform shrink-0">
+                    <i class="fa-solid fa-candy-cane text-white text-lg transform -rotate-12"></i>
                 </div>
-                <div>
+                <div class="whitespace-nowrap">
                     <div class="flex items-center space-x-1.5">
-                        <span class="font-display font-extrabold text-2xl tracking-tighter text-white">TWICE</span>
+                        <span class="font-display font-extrabold text-xl tracking-tighter text-white">TWICE</span>
                         <span class="text-[10px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded bg-twice-magenta/30 text-twice-apricot border border-twice-magenta/50">LIVE</span>
                     </div>
-                    <p class="text-[10px] tracking-widest uppercase text-slate-400 font-semibold">Ready To Be World Tour</p>
+                    <p class="text-[9px] tracking-widest uppercase text-slate-400 font-semibold">Ready To Be World Tour</p>
                 </div>
             </a>
 
             <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
-                <button type="button" onclick="scrollToSection('tour')" class="hover:text-twice-magenta transition flex items-center space-x-1.5">
-                    <span>Tour Dates</span>
-                </button>
-                <button type="button" onclick="scrollToSection('stage-map')" class="hover:text-twice-magenta transition flex items-center space-x-1.5">
-                    <span>Stage &amp; Seat Map</span>
-                </button>
-                <button type="button" onclick="scrollToSection('booking')" class="hover:text-twice-magenta transition flex items-center space-x-1.5">
-                    <span>VIP &amp; Tiers</span>
-                </button>
-                <button type="button" onclick="scrollToSection('perks')" class="hover:text-twice-magenta transition flex items-center space-x-1.5">
-                    <span>Candybong Perks</span>
-                </button>
-                <button type="button" onclick="scrollToSection('faq')" class="hover:text-twice-magenta transition flex items-center space-x-1.5">
-                    <span>Concert Guide</span>
-                </button>
+            <nav class="hidden xl:flex items-center gap-5 text-xs font-semibold text-slate-300 whitespace-nowrap shrink-0">
+                <button type="button" onclick="scrollToSection('tour')" class="hover:text-twice-magenta transition whitespace-nowrap">Tour Dates</button>
+                <button type="button" onclick="scrollToSection('stage-map')" class="hover:text-twice-magenta transition whitespace-nowrap">Seat Map</button>
+                <button type="button" onclick="scrollToSection('booking')" class="hover:text-twice-magenta transition whitespace-nowrap">Tiers</button>
+                <button type="button" onclick="scrollToSection('perks')" class="hover:text-twice-magenta transition whitespace-nowrap">Perks</button>
+                <button type="button" onclick="scrollToSection('faq')" class="hover:text-twice-magenta transition whitespace-nowrap">Guide</button>
             </nav>
 
-            <!-- Actions & Currency & Wallet -->
-            <div class="flex items-center space-x-3">
+            <!-- Actions & Currency & Auth -->
+            <div class="flex items-center gap-2 shrink-0">
                 <!-- Currency Selector -->
-                <div class="relative inline-block text-xs">
+                <div class="relative inline-block text-xs shrink-0">
                     <label for="currencySelect" class="sr-only">Select Currency</label>
-                    <select id="currencySelect" onchange="updateCurrency(this.value)" class="bg-twice-surface border border-white/20 text-slate-200 rounded-xl px-3 py-2 pr-7 text-xs font-semibold focus:outline-none focus:border-twice-magenta cursor-pointer hover:bg-white/10 transition appearance-none">
+                    <select id="currencySelect" onchange="updateCurrency(this.value)" class="bg-twice-surface border border-white/20 text-slate-200 rounded-xl px-2.5 py-2 pr-6 text-xs font-semibold focus:outline-none focus:border-twice-magenta cursor-pointer hover:bg-white/10 transition appearance-none whitespace-nowrap">
                         <option value="USD">USD ($)</option>
                         <option value="IDR" selected>IDR (Rp)</option>
                         <option value="KRW">KRW (₩)</option>
                         <option value="SGD">SGD (S$)</option>
                         <option value="JPY">JPY (¥)</option>
                     </select>
-                    <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"></i>
+                    <i class="fa-solid fa-chevron-down absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"></i>
                 </div>
 
-                <!-- My Tickets / Pass Button -->
-                <button type="button" onclick="openTicketModal()" id="myTicketsBtn" class="hidden sm:inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-semibold text-slate-200 transition">
-                    <i class="fa-solid fa-ticket text-twice-magenta"></i>
-                    <span>My Ticket</span>
-                    <span id="ticketBadge" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
-                </button>
+                <!-- Auth Logged Out Controls -->
+                <div id="authLoggedOut" class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openAuthModal('login')" id="navSignInBtn" class="px-3 py-2 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-semibold text-slate-200 transition whitespace-nowrap shrink-0">
+                        Sign In
+                    </button>
+                    <button type="button" onclick="openAuthModal('register')" id="navSignUpBtn" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-twice-magenta/20 border border-twice-magenta/40 hover:bg-twice-magenta/30 text-xs font-semibold text-twice-apricotLight transition whitespace-nowrap shrink-0">
+                        Sign Up
+                    </button>
+                </div>
+
+                <!-- Auth Logged In Controls -->
+                <div id="authLoggedIn" class="hidden flex items-center gap-2 shrink-0">
+                    <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 whitespace-nowrap shrink-0">
+                        <span id="navUserAvatar" class="w-5 h-5 rounded-full twice-gradient-bg flex items-center justify-center text-[10px] font-extrabold text-white uppercase shrink-0">O</span>
+                        <span id="navUserName" class="text-xs font-semibold text-slate-200 max-w-[96px] truncate">ONCE Fan</span>
+                    </div>
+
+                    <!-- My Tickets / Pass Button -->
+                    <button type="button" onclick="openTicketModal()" id="myTicketsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-semibold text-slate-200 transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-ticket text-twice-magenta"></i>
+                        <span class="hidden sm:inline">My Tickets</span>
+                        <span id="ticketCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">0</span>
+                    </button>
+
+                    <a href="{{ route('admin') }}" target="_blank" id="navAdminLink" class="inline-flex items-center px-3 py-2 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-semibold text-slate-200 transition whitespace-nowrap shrink-0">
+                        Admin
+                    </a>
+
+                    <button type="button" onclick="handleSignOut()" id="navSignOutBtn" title="Sign Out" class="px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-red-500/20 hover:border-red-500/40 text-xs font-semibold text-slate-300 hover:text-red-300 transition shrink-0">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
 
                 <!-- Buy CTA -->
-                <button type="button" onclick="scrollToSection('booking')" class="px-5 py-2.5 rounded-xl twice-gradient-bg text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-twice-magenta/25 hover:shadow-twice-magenta/40 hover:scale-[1.02] active:scale-[0.98] transition transform flex items-center space-x-2">
+                <button type="button" onclick="scrollToSection('booking')" class="px-3.5 py-2 rounded-xl twice-gradient-bg text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-twice-magenta/25 hover:shadow-twice-magenta/40 hover:scale-[1.02] active:scale-[0.98] transition transform inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-sparkles"></i>
-                    <span>Get Tickets</span>
+                    <span class="hidden sm:inline">Get Tickets</span>
                 </button>
             </div>
         </div>
@@ -356,14 +360,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <!-- SVG Stage Map Visualizer -->
                 <div class="lg:col-span-8 bg-twice-surface/90 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-xs font-semibold text-slate-300">Live Stage &amp; Extended T-Runway Map</span>
-                        </div>
-                        <span class="text-xs text-slate-400 bg-white/5 px-2.5 py-1 rounded-lg">Zoom: Fit Screen</span>
-                    </div>
-
                     <!-- Vector SVG Map of Stadium -->
                     <div class="w-full max-w-xl mx-auto flex justify-center py-4">
                         <svg viewBox="0 0 600 520" class="w-full h-auto max-h-[460px] select-none" xmlns="http://www.w3.org/2000/svg">
@@ -563,7 +559,7 @@
                                     <h3 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-twice-magenta transition">
                                         VIP Soundcheck Package
                                     </h3>
-                                    <span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-bold text-[10px] uppercase tracking-wide border border-red-500/30">
+                                    <span id="badge-vip" class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-bold text-[10px] uppercase tracking-wide border border-red-500/30">
                                         Only 8 Left
                                     </span>
                                 </div>
@@ -594,7 +590,7 @@
                                     <h3 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-twice-magenta transition">
                                         CAT 1 - Ground Floor Ready Zone
                                     </h3>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
+                                    <span id="badge-cat1" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
                                         Available
                                     </span>
                                 </div>
@@ -623,7 +619,7 @@
                                     <h3 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-twice-magenta transition">
                                         CAT 2 - Lower Tier (Feel Special Zone)
                                     </h3>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
+                                    <span id="badge-cat2" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
                                         Available
                                     </span>
                                 </div>
@@ -652,7 +648,7 @@
                                     <h3 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-twice-magenta transition">
                                         CAT 3 - Upper Tier (The Feels Zone)
                                     </h3>
-                                    <span class="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 font-bold text-[10px] uppercase tracking-wide border border-yellow-500/30">
+                                    <span id="badge-cat3" class="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 font-bold text-[10px] uppercase tracking-wide border border-yellow-500/30">
                                         Selling Fast
                                     </span>
                                 </div>
@@ -680,7 +676,7 @@
                                     <h3 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-twice-magenta transition">
                                         CAT 4 - General Bleachers
                                     </h3>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
+                                    <span id="badge-cat4" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] uppercase tracking-wide border border-emerald-500/30">
                                         Available
                                     </span>
                                 </div>
@@ -730,6 +726,26 @@
                             </p>
                         </div>
 
+                        <!-- Auth Gate Notice (shown when signed out) -->
+                        <div id="authGateNotice" class="p-4 rounded-2xl bg-twice-magenta/10 border border-twice-magenta/30 space-y-3">
+                            <div class="flex items-start space-x-2.5">
+                                <i class="fa-solid fa-user-shield text-twice-apricot mt-0.5"></i>
+                                <div class="text-xs">
+                                    <p class="font-bold text-white">Sign in required to lock your seats</p>
+                                    <p class="text-slate-300 mt-0.5">Authenticate with Email or Google so your E-Tickets sync securely to your account.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="openAuthModal('login')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+                                    <i class="fa-regular fa-envelope mr-1.5"></i> Email Sign In
+                                </button>
+                                <button type="button" onclick="handleGoogleAuth()" class="py-2 px-3 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition flex items-center justify-center space-x-1.5">
+                                    <i class="fa-brands fa-google text-red-500"></i>
+                                    <span>Google</span>
+                                </button>
+                            </div>
+                        </div>
+
                         <!-- Attendee Booking Form -->
                         <form id="checkoutForm" onsubmit="handleCheckout(event)" class="space-y-4">
                             <!-- ONCE Membership ID (Optional / Presale) -->
@@ -751,7 +767,7 @@
                                 <label for="fullName" class="block text-xs uppercase tracking-wider font-bold text-slate-300 mb-1">
                                     Full Name (as on ID / Passport) <span class="text-twice-magenta">*</span>
                                 </label>
-                                <input type="text" id="fullName" required placeholder="Kim Dahyun" value="Alexander Pratama" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
+                                <input type="text" id="fullName" required placeholder="Kim Dahyun" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
                             </div>
 
                             <!-- Email Address -->
@@ -759,7 +775,7 @@
                                 <label for="emailAddr" class="block text-xs uppercase tracking-wider font-bold text-slate-300 mb-1">
                                     Email Address (For E-Ticket) <span class="text-twice-magenta">*</span>
                                 </label>
-                                <input type="email" id="emailAddr" required placeholder="alexander@example.com" value="alexander.once@gmail.com" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
+                                <input type="email" id="emailAddr" required placeholder="once@example.com" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
                             </div>
 
                             <!-- Phone Number -->
@@ -1126,6 +1142,48 @@
 
                 <!-- Ticket Details Body -->
                 <div class="p-6 sm:p-8 space-y-6">
+                    <!-- User Multi-Ticket Switcher -->
+                    <div id="myTicketsSelector" class="hidden space-y-2 pb-4 border-b border-white/10">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Your Synced Tickets</span>
+                            <div class="flex items-center space-x-3">
+                                <button type="button" id="editTicketToggleBtn" onclick="toggleTicketEditForm()" class="text-[11px] font-bold text-twice-apricot hover:text-white transition">
+                                    Edit
+                                </button>
+                                <button type="button" id="cancelTicketBtn" onclick="cancelActiveTicket()" class="text-[11px] font-bold text-red-400 hover:text-red-300 transition">
+                                    Cancel Ticket
+                                </button>
+                            </div>
+                        </div>
+                        <div id="myTicketsList" class="flex flex-wrap gap-1.5"></div>
+
+                        <!-- Inline Ticket Edit Form -->
+                        <form id="ticketEditForm" onsubmit="saveInlineTicketEdit(event)" class="hidden pt-3 mt-2 border-t border-white/10 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input type="text" id="editTicketName" required placeholder="Full Name" class="bg-twice-dark/80 border border-white/20 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-twice-magenta">
+                                <input type="text" id="editTicketPhone" required placeholder="Phone" class="bg-twice-dark/80 border border-white/20 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-twice-magenta">
+                                <input type="text" id="editTicketOnceId" required placeholder="ONCE ID" class="bg-twice-dark/80 border border-white/20 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-twice-magenta">
+                            </div>
+                            <div class="flex justify-end space-x-2">
+                                <button type="button" onclick="toggleTicketEditForm(false)" class="px-3 py-1 rounded-lg bg-white/5 border border-white/15 text-[11px] font-semibold text-slate-300 hover:bg-white/10">Cancel</button>
+                                <button type="submit" id="saveTicketEditBtn" class="px-3 py-1 rounded-lg twice-gradient-bg text-[11px] font-bold text-white">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Empty State when no tickets booked yet -->
+                    <div id="ticketEmptyState" class="hidden text-center py-6 space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-twice-magenta">
+                            <i class="fa-solid fa-ticket text-xl"></i>
+                        </div>
+                        <p class="text-sm font-bold text-white">No tickets booked yet</p>
+                        <p class="text-xs text-slate-400">Select a ticket tier and confirm your booking to generate your official E-Ticket.</p>
+                        <button type="button" onclick="closeTicketModal(); scrollToSection('booking')" class="px-4 py-2 rounded-xl twice-gradient-bg text-white text-xs font-bold">
+                            Browse Ticket Tiers
+                        </button>
+                    </div>
+
+                    <div id="ticketDetailsContent" class="space-y-6">
                     <!-- Venue & Date Header -->
                     <div class="flex items-center justify-between pb-4 border-b border-white/10 text-xs">
                         <div>
@@ -1243,12 +1301,89 @@
                             <span>Add to Wallet</span>
                         </button>
                     </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT: PRICING, CURRENCIES, SEAT MAP INTERACTIVITY, CHECKOUT & TICKET PASS -->
+    <!-- AUTH MODAL: EMAIL & GOOGLE SIGN-IN / REGISTER -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="relative w-full max-w-md rounded-3xl glass-panel-glow border border-white/20 p-6 sm:p-8 space-y-5">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <div class="text-center space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-twice-magenta/20 text-twice-apricot text-[10px] font-bold uppercase tracking-widest border border-twice-magenta/30">
+                    ONCE Member Portal
+                </span>
+                <h3 class="font-display font-extrabold text-2xl text-white">Welcome to TWICE Live</h3>
+                <p class="text-xs text-slate-400">Sign in or create an account to book tickets and sync live seat passes.</p>
+            </div>
+
+            <!-- Tabs: Sign In / Create Account -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-twice-dark/80 border border-white/10">
+                <button type="button" id="tabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs font-bold transition bg-twice-magenta text-white">
+                    Sign In
+                </button>
+                <button type="button" id="tabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Inline Auth Status / Error Alert -->
+            <div id="authAlert" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+            <!-- Email / Password Form -->
+            <form id="authForm" onsubmit="handleEmailAuth(event)" class="space-y-3.5">
+                <div id="authNameWrapper" class="hidden">
+                    <label for="authFullName" class="block text-[11px] uppercase tracking-wider font-bold text-slate-300 mb-1">
+                        Full Name
+                    </label>
+                    <input type="text" id="authFullName" placeholder="Kim Dahyun" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
+                </div>
+
+                <div>
+                    <label for="authEmail" class="block text-[11px] uppercase tracking-wider font-bold text-slate-300 mb-1">
+                        Email Address
+                    </label>
+                    <input type="email" id="authEmail" required placeholder="once@example.com" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
+                </div>
+
+                <div>
+                    <label for="authPassword" class="block text-[11px] uppercase tracking-wider font-bold text-slate-300 mb-1">
+                        Password
+                    </label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" class="w-full bg-twice-dark/80 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-twice-magenta transition">
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl twice-gradient-bg text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-twice-magenta/30 hover:scale-[1.01] transition">
+                    Sign In with Email
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-white/10"></div>
+                <span class="shrink mx-3 text-[10px] uppercase tracking-widest font-bold text-slate-400">or continue with</span>
+                <div class="flex-grow border-t border-white/10"></div>
+            </div>
+
+            <!-- Google OAuth Button -->
+            <button type="button" id="googleAuthBtn" onclick="handleGoogleAuth()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center space-x-2.5 shadow transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: SUPABASE AUTH, REALTIME DB, PRICING, SEAT MAP, CHECKOUT & TICKET PASS -->
     <script>
         // Pricing definitions in base IDR
         const TIER_DATA = {
@@ -1303,10 +1438,21 @@
             JPY: { symbol: '¥', rate: 1 / 102, decimals: 0, thousandsSep: ',' }
         };
 
+        // Supabase Configuration (never name client `supabase` — CDN sets window.supabase)
+        const SUPABASE_URL = @json(config('services.supabase.url'));
+        const SUPABASE_ANON_KEY = @json(config('services.supabase.anon_key'));
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         let currentCurrency = 'IDR';
         let selectedTierKey = 'vip';
         let ticketQty = 1;
         let activeTicketOrder = null;
+        let currentUser = null;
+        let authMode = 'login';
+        let tierStock = { vip: 8, cat1: 45, cat2: 80, cat3: 18, cat4: 150 };
+        let userTickets = [];
+        let userTicketsChannel = null;
+        let globalRealtimeChannel = null;
 
         // Format currency helper
         function formatPrice(idrAmount, currencyKey = currentCurrency) {
@@ -1408,9 +1554,439 @@
             document.getElementById('onceId').value = 'ONCE-' + randomSuffix;
         }
 
-        // Handle Checkout Form Submission with Real Backend Registration & Email Sending
+        // ==========================================
+        // SUPABASE AUTHENTICATION (EMAIL + GOOGLE)
+        // ==========================================
+        function openAuthModal(mode = 'login', infoMessage = null) {
+            switchAuthMode(mode);
+            const alertBox = document.getElementById('authAlert');
+            if (infoMessage) {
+                showAuthAlert(infoMessage, 'info');
+            } else if (alertBox) {
+                alertBox.classList.add('hidden');
+            }
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const tabLogin = document.getElementById('tabLogin');
+            const tabRegister = document.getElementById('tabRegister');
+            const nameWrapper = document.getElementById('authNameWrapper');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const alertBox = document.getElementById('authAlert');
+            if (alertBox) alertBox.classList.add('hidden');
+
+            if (authMode === 'register') {
+                tabRegister.className = 'py-2 rounded-xl text-xs font-bold transition bg-twice-magenta text-white';
+                tabLogin.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white';
+                nameWrapper.classList.remove('hidden');
+                submitBtn.textContent = 'Create Account';
+            } else {
+                tabLogin.className = 'py-2 rounded-xl text-xs font-bold transition bg-twice-magenta text-white';
+                tabRegister.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white';
+                nameWrapper.classList.add('hidden');
+                submitBtn.textContent = 'Sign In with Email';
+            }
+        }
+
+        function showAuthAlert(message, type = 'error') {
+            const box = document.getElementById('authAlert');
+            if (!box) return;
+            box.textContent = message;
+            box.classList.remove('hidden', 'bg-red-500/15', 'border-red-500/40', 'text-red-300', 'bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-300', 'bg-twice-magenta/15', 'border-twice-magenta/40', 'text-twice-apricotLight');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-300');
+            } else if (type === 'info') {
+                box.classList.add('bg-twice-magenta/15', 'border-twice-magenta/40', 'text-twice-apricotLight');
+            } else {
+                box.classList.add('bg-red-500/15', 'border-red-500/40', 'text-red-300');
+            }
+        }
+
+        async function handleEmailAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const fullName = document.getElementById('authFullName').value.trim();
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const originalText = submitBtn.textContent;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = authMode === 'register' ? 'Creating account...' : 'Signing in...';
+
+            try {
+                if (authMode === 'register') {
+                    const { data, error } = await sb.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { full_name: fullName || email.split('@')[0] }
+                        }
+                    });
+                    if (error) {
+                        showAuthAlert(error.message, 'error');
+                        return;
+                    }
+                    if (data.session) {
+                        closeAuthModal();
+                    } else {
+                        showAuthAlert('Account created! Please check your email inbox to confirm your address.', 'success');
+                    }
+                } else {
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        showAuthAlert(error.message, 'error');
+                        return;
+                    }
+                    if (data.session) {
+                        closeAuthModal();
+                    }
+                }
+            } catch (err) {
+                showAuthAlert(err.message || 'Authentication error occurred.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+
+        async function handleGoogleAuth() {
+            const { error } = await sb.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: window.location.origin + '/'
+                }
+            });
+            if (error) {
+                openAuthModal('login', error.message);
+            }
+        }
+
+        async function handleSignOut() {
+            await sb.auth.signOut();
+            activeTicketOrder = null;
+            userTickets = [];
+            closeTicketModal();
+        }
+
+        function syncAuthUI(user) {
+            currentUser = user || null;
+            const loggedOutEl = document.getElementById('authLoggedOut');
+            const loggedInEl = document.getElementById('authLoggedIn');
+            const authGateNotice = document.getElementById('authGateNotice');
+            const nameInput = document.getElementById('fullName');
+            const emailInput = document.getElementById('emailAddr');
+
+            if (currentUser) {
+                const displayName = currentUser.user_metadata?.full_name
+                    || currentUser.user_metadata?.name
+                    || currentUser.email?.split('@')[0]
+                    || 'ONCE Fan';
+
+                loggedOutEl.classList.add('hidden');
+                loggedInEl.classList.remove('hidden');
+                if (authGateNotice) authGateNotice.classList.add('hidden');
+
+                document.getElementById('navUserName').textContent = displayName;
+                document.getElementById('navUserAvatar').textContent = displayName.charAt(0).toUpperCase();
+
+                if (nameInput && !nameInput.value.trim()) nameInput.value = displayName;
+                if (emailInput && !emailInput.value.trim() && currentUser.email) emailInput.value = currentUser.email;
+            } else {
+                loggedOutEl.classList.remove('hidden');
+                loggedInEl.classList.add('hidden');
+                if (authGateNotice) authGateNotice.classList.remove('hidden');
+                if (nameInput) nameInput.value = '';
+                if (emailInput) emailInput.value = '';
+                updateTicketCountBadge(0);
+            }
+        }
+
+        function updateTicketCountBadge(count) {
+            const badge = document.getElementById('ticketCountBadge');
+            if (!badge) return;
+            badge.textContent = count;
+            if (count > 0) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // SUPABASE REALTIME DATABASE & INVENTORY
+        // ==========================================
+        function updateTierBadge(tierKey, remainingSeats) {
+            tierStock[tierKey] = remainingSeats;
+            const badge = document.getElementById(`badge-${tierKey}`);
+            if (!badge) return;
+
+            badge.className = 'px-2 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wide border';
+            if (remainingSeats <= 0) {
+                badge.classList.add('bg-red-500/25', 'text-red-300', 'border-red-500/40');
+                badge.textContent = 'Sold Out';
+            } else if (remainingSeats <= 10) {
+                badge.classList.add('bg-red-500/20', 'text-red-400', 'border-red-500/30');
+                badge.textContent = `Only ${remainingSeats} Left`;
+            } else if (remainingSeats <= 25) {
+                badge.classList.add('bg-yellow-500/20', 'text-yellow-400', 'border-yellow-500/30');
+                badge.textContent = `Selling Fast (${remainingSeats} Left)`;
+            } else {
+                badge.classList.add('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/30');
+                badge.textContent = `Available (${remainingSeats} Left)`;
+            }
+        }
+
+        function flashTierCard(tierKey) {
+            const card = document.getElementById(`card-${tierKey}`);
+            if (!card) return;
+            card.classList.add('ring-2', 'ring-twice-apricot', 'scale-[1.01]');
+            setTimeout(() => {
+                card.classList.remove('ring-2', 'ring-twice-apricot', 'scale-[1.01]');
+            }, 900);
+        }
+
+        async function loadInitialRealtimeData() {
+            const { data: tiers } = await sb.from('ticket_tiers').select('*');
+            if (tiers) {
+                tiers.forEach(t => {
+                    if (TIER_DATA[t.tier_key]) {
+                        TIER_DATA[t.tier_key].basePriceIDR = Number(t.base_price);
+                        TIER_DATA[t.tier_key].name = t.name;
+                    }
+                    updateTierBadge(t.tier_key, t.remaining_seats);
+                });
+                updateCurrency(currentCurrency);
+            }
+        }
+
+        function subscribeGlobalRealtime() {
+            if (globalRealtimeChannel) {
+                sb.removeChannel(globalRealtimeChannel);
+            }
+            globalRealtimeChannel = sb
+                .channel('twice-realtime-db')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ticket_tiers' }, (payload) => {
+                    const row = payload.new;
+                    if (row && row.tier_key !== undefined) {
+                        if (TIER_DATA[row.tier_key]) {
+                            TIER_DATA[row.tier_key].basePriceIDR = Number(row.base_price);
+                            TIER_DATA[row.tier_key].name = row.name;
+                            updateCurrency(currentCurrency);
+                            if (selectedTierKey === row.tier_key) {
+                                const titleEl = document.getElementById('selectedTierTitle');
+                                if (titleEl) titleEl.textContent = row.name;
+                            }
+                        }
+                        updateTierBadge(row.tier_key, row.remaining_seats);
+                        flashTierCard(row.tier_key);
+                    }
+                })
+                .subscribe();
+        }
+
+        async function loadUserTickets() {
+            if (!currentUser) {
+                userTickets = [];
+                updateTicketCountBadge(0);
+                return;
+            }
+            const { data, error } = await sb
+                .from('ticket_registrations')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (!error && data) {
+                userTickets = data;
+                updateTicketCountBadge(userTickets.length);
+                if (userTickets.length > 0) {
+                    const matched = activeTicketOrder
+                        ? userTickets.find(t => t.id === activeTicketOrder.id)
+                        : null;
+                    selectActiveTicket(matched || userTickets[0]);
+                } else {
+                    activeTicketOrder = null;
+                }
+                renderTicketModalState();
+            }
+        }
+
+        function subscribeUserTickets(userId) {
+            if (userTicketsChannel) {
+                sb.removeChannel(userTicketsChannel);
+                userTicketsChannel = null;
+            }
+            if (!userId) return;
+
+            userTicketsChannel = sb
+                .channel('user-tickets-' + userId)
+                .on('postgres_changes', {
+                    event: '*',
+                    schema: 'public',
+                    table: 'ticket_registrations',
+                    filter: `user_id=eq.${userId}`
+                }, () => {
+                    loadUserTickets();
+                })
+                .subscribe();
+        }
+
+        function selectActiveTicket(ticket) {
+            if (!ticket) return;
+            activeTicketOrder = {
+                id: ticket.id,
+                tier: TIER_DATA[ticket.ticket_tier] || TIER_DATA.vip,
+                tierLabel: ticket.tier_label,
+                fullName: ticket.name,
+                email: ticket.email,
+                onceId: ticket.once_id,
+                phone: ticket.phone,
+                qty: ticket.quantity,
+                gate: ticket.gate,
+                section: ticket.section,
+                seats: ticket.seats,
+                refNumber: ticket.booking_reference,
+                paymentMethod: ticket.payment_method,
+            };
+        }
+
+        function renderTicketModalState() {
+            const selector = document.getElementById('myTicketsSelector');
+            const list = document.getElementById('myTicketsList');
+            const emptyState = document.getElementById('ticketEmptyState');
+            const detailsContent = document.getElementById('ticketDetailsContent');
+            if (!selector || !list || !emptyState || !detailsContent) return;
+
+            if (!activeTicketOrder) {
+                selector.classList.add('hidden');
+                detailsContent.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            detailsContent.classList.remove('hidden');
+
+            if (userTickets.length > 0) {
+                selector.classList.remove('hidden');
+                list.innerHTML = userTickets.map(t => {
+                    const isActive = activeTicketOrder && activeTicketOrder.id === t.id;
+                    const cls = isActive
+                        ? 'bg-twice-magenta text-white border-twice-magenta'
+                        : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10';
+                    return `<button type="button" onclick="pickUserTicket(${t.id})" class="${cls} px-2.5 py-1 rounded-lg border text-[11px] font-bold transition">${t.booking_reference} (${t.ticket_tier.toUpperCase()})</button>`;
+                }).join('');
+            } else {
+                selector.classList.add('hidden');
+            }
+
+            document.getElementById('ticketAttendeeName').textContent = activeTicketOrder.fullName;
+            document.getElementById('ticketOnceId').textContent = activeTicketOrder.onceId;
+            document.getElementById('ticketTierName').textContent = activeTicketOrder.tierLabel || activeTicketOrder.tier.name;
+            document.getElementById('ticketQuantity').textContent = `${activeTicketOrder.qty} Ticket(s)`;
+            document.getElementById('ticketGate').textContent = activeTicketOrder.gate || activeTicketOrder.tier.gate;
+            document.getElementById('ticketSection').textContent = activeTicketOrder.section || activeTicketOrder.tier.section;
+            document.getElementById('ticketSeats').textContent = activeTicketOrder.seats;
+            document.getElementById('ticketBarcodeCode').textContent = `*${activeTicketOrder.refNumber}*`;
+        }
+
+        function pickUserTicket(ticketId) {
+            const found = userTickets.find(t => t.id === ticketId);
+            if (found) {
+                selectActiveTicket(found);
+                toggleTicketEditForm(false);
+                renderTicketModalState();
+            }
+        }
+
+        function toggleTicketEditForm(forceState = null) {
+            const form = document.getElementById('ticketEditForm');
+            if (!form) return;
+            const show = forceState !== null ? forceState : form.classList.contains('hidden');
+            if (show && activeTicketOrder) {
+                document.getElementById('editTicketName').value = activeTicketOrder.fullName || '';
+                document.getElementById('editTicketPhone').value = activeTicketOrder.phone || '';
+                document.getElementById('editTicketOnceId').value = activeTicketOrder.onceId || '';
+                form.classList.remove('hidden');
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        async function saveInlineTicketEdit(e) {
+            e.preventDefault();
+            if (!activeTicketOrder || !activeTicketOrder.id || !currentUser) return;
+            const btn = document.getElementById('saveTicketEditBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const name = document.getElementById('editTicketName').value.trim();
+                const phone = document.getElementById('editTicketPhone').value.trim();
+                const once_id = document.getElementById('editTicketOnceId').value.trim();
+                const { data, error } = await sb
+                    .from('ticket_registrations')
+                    .update({ name, phone, once_id })
+                    .eq('id', activeTicketOrder.id)
+                    .select()
+                    .single();
+                if (error) {
+                    alert('Failed to update ticket: ' + error.message);
+                    return;
+                }
+                selectActiveTicket(data);
+                toggleTicketEditForm(false);
+                await loadUserTickets();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function cancelActiveTicket() {
+            if (!activeTicketOrder || !activeTicketOrder.id || !currentUser) return;
+            if (!confirm(`Cancel ticket ${activeTicketOrder.refNumber}? Seats will be released immediately in Realtime.`)) {
+                return;
+            }
+            const btn = document.getElementById('cancelTicketBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Cancelling...';
+            }
+            try {
+                const { error } = await sb
+                    .from('ticket_registrations')
+                    .delete()
+                    .eq('id', activeTicketOrder.id);
+
+                if (error) {
+                    alert('Failed to cancel ticket: ' + error.message);
+                    return;
+                }
+                activeTicketOrder = null;
+                await loadUserTickets();
+                if (userTickets.length === 0) {
+                    closeTicketModal();
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Cancel Ticket';
+                }
+            }
+        }
+
+        // Handle Checkout Form Submission with Supabase Realtime DB + Laravel Email Sync
         async function handleCheckout(e) {
             e.preventDefault();
+
+            if (!currentUser) {
+                openAuthModal('login', 'Please sign in with Email or Google to reserve concert tickets.');
+                return;
+            }
 
             const fullName = document.getElementById('fullName').value.trim();
             const email = document.getElementById('emailAddr').value.trim();
@@ -1423,86 +1999,105 @@
                 return;
             }
 
+            const available = tierStock[selectedTierKey] ?? 0;
+            if (available < ticketQty) {
+                alert(`Sorry, only ${available} seat(s) left in ${TIER_DATA[selectedTierKey].name}.`);
+                return;
+            }
+
             const submitBtn = document.getElementById('submitBtn');
             const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Registering & Sending Email...';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Reserving in Realtime DB...';
 
             try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                const tier = TIER_DATA[selectedTierKey];
+                const bookingRef = 'TWICE-JIS-2026-' + Math.floor(1000 + Math.random() * 9000);
+                const rowLetter = ['A', 'B', 'C', 'D', 'E'][Math.floor(Math.random() * 5)];
+                const seatStart = Math.floor(1 + Math.random() * 30);
+                const seatsStr = ticketQty > 1
+                    ? `ROW ${rowLetter}: ${seatStart} - ${seatStart + ticketQty - 1}`
+                    : `ROW ${rowLetter}: ${seatStart}`;
 
-                const response = await fetch('{{ route('ticket.register') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({
+                const baseSubtotal = tier.basePriceIDR * ticketQty;
+                const fee = Math.round(baseSubtotal * 0.03);
+                const tax = Math.round(baseSubtotal * 0.10);
+                const grandTotal = baseSubtotal + fee + tax;
+
+                // 1. Insert into Supabase Realtime Database (trigger atomically decrements seats & broadcasts)
+                const { data: sbTicket, error: sbError } = await sb
+                    .from('ticket_registrations')
+                    .insert({
+                        user_id: currentUser.id,
+                        booking_reference: bookingRef,
                         name: fullName,
                         email: email,
                         phone: phone,
                         once_id: onceId,
                         ticket_tier: selectedTierKey,
+                        tier_label: tier.name,
                         quantity: ticketQty,
-                        payment_method: paymentMethod,
-                        currency: currentCurrency
+                        total_price: grandTotal,
+                        currency: currentCurrency,
+                        gate: tier.gate,
+                        section: tier.section,
+                        seats: seatsStr,
+                        payment_method: paymentMethod
                     })
-                });
+                    .select()
+                    .single();
 
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    const errorMsg = data.message || (data.errors ? Object.values(data.errors).flat().join('\n') : 'Registration failed');
-                    alert('Error: ' + errorMsg);
+                if (sbError) {
+                    alert('Realtime booking error: ' + sbError.message);
                     return;
                 }
 
-                const ticket = data.ticket;
+                // 2. Mirror to Laravel backend & trigger confirmation email
+                let emailSent = true;
+                let backendMessage = 'Concert registration successful! Official E-Ticket saved to your account.';
+                try {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    const response = await fetch('{{ route('ticket.register') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            name: fullName,
+                            email: email,
+                            phone: phone,
+                            once_id: onceId,
+                            ticket_tier: selectedTierKey,
+                            quantity: ticketQty,
+                            payment_method: paymentMethod,
+                            currency: currentCurrency,
+                            booking_reference: sbTicket.booking_reference,
+                            seats: sbTicket.seats
+                        })
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        emailSent = data.email_sent !== false;
+                        backendMessage = data.message || backendMessage;
+                    }
+                } catch (mailErr) {
+                    console.warn('Laravel email mirror warning:', mailErr);
+                }
 
-                // Store active order from server response
-                activeTicketOrder = {
-                    tier: TIER_DATA[ticket.ticket_tier] || TIER_DATA[selectedTierKey],
-                    fullName: ticket.name,
-                    email: ticket.email,
-                    onceId: ticket.once_id,
-                    phone: ticket.phone,
-                    qty: ticket.quantity,
-                    seats: ticket.seats,
-                    refNumber: ticket.booking_reference,
-                    paymentMethod: ticket.payment_method,
-                    bookingDate: new Date().toLocaleDateString()
-                };
-
-                // Trigger celebration confetti
+                // 3. Refresh local list & display Ticket Modal
+                await loadUserTickets();
+                selectActiveTicket(sbTicket);
                 triggerConfetti();
-
-                // Populate Modal with real registered ticket data from server
-                document.getElementById('ticketAttendeeName').textContent = ticket.name;
-                document.getElementById('ticketOnceId').textContent = ticket.once_id;
-                document.getElementById('ticketTierName').textContent = ticket.tier_label;
-                document.getElementById('ticketQuantity').textContent = `${ticket.quantity} Ticket(s)`;
-                document.getElementById('ticketGate').textContent = ticket.gate;
-                document.getElementById('ticketSection').textContent = ticket.section;
-                document.getElementById('ticketSeats').textContent = ticket.seats;
-                document.getElementById('ticketBarcodeCode').textContent = `*${ticket.booking_reference}*`;
-
-                // Enable "My Ticket" navbar button
-                const myTicketsBtn = document.getElementById('myTicketsBtn');
-                const badge = document.getElementById('ticketBadge');
-                if (myTicketsBtn) myTicketsBtn.classList.remove('hidden');
-                if (badge) badge.classList.remove('hidden');
-
-                // Open Modal
                 openTicketModal();
 
-                // Alert notification
                 setTimeout(() => {
-                    if (data.email_sent === false) {
-                        alert('⚠️ Registration saved, but email could not be delivered:\n' + (data.email_error || 'Check mail credentials in .env'));
+                    if (!emailSent) {
+                        alert('Ticket reserved in Realtime DB, but email delivery failed or was logged.');
                     } else {
-                        alert('💌 ' + data.message);
+                        alert(backendMessage);
                     }
                 }, 400);
 
@@ -1518,26 +2113,11 @@
 
         // Open Ticket Modal
         function openTicketModal() {
-            if (!activeTicketOrder) {
-                // If user clicks without having checked out yet, autofill demo ticket
-                activeTicketOrder = {
-                    tier: TIER_DATA.vip,
-                    fullName: 'Alexander Pratama',
-                    email: 'alexander.once@gmail.com',
-                    onceId: 'ONCE-847291',
-                    qty: 1,
-                    seats: 'ROW C: 14',
-                    refNumber: 'TWICE-JIS-2026-8472'
-                };
-                document.getElementById('ticketAttendeeName').textContent = activeTicketOrder.fullName;
-                document.getElementById('ticketOnceId').textContent = activeTicketOrder.onceId;
-                document.getElementById('ticketTierName').textContent = activeTicketOrder.tier.name;
-                document.getElementById('ticketQuantity').textContent = '1 Ticket(s)';
-                document.getElementById('ticketGate').textContent = activeTicketOrder.tier.gate;
-                document.getElementById('ticketSection').textContent = activeTicketOrder.tier.section;
-                document.getElementById('ticketSeats').textContent = activeTicketOrder.seats;
-                document.getElementById('ticketBarcodeCode').textContent = `*${activeTicketOrder.refNumber}*`;
+            if (!currentUser) {
+                openAuthModal('login', 'Sign in to view your synced concert E-Tickets.');
+                return;
             }
+            renderTicketModalState();
             document.getElementById('ticketModal').classList.remove('hidden');
         }
 
@@ -1621,10 +2201,36 @@
         setInterval(updateConcertCountdown, 1000);
         updateConcertCountdown();
 
-        // Initialize default tier
-        document.addEventListener('DOMContentLoaded', () => {
+        // Initialize default tier, Supabase Auth listener, and Realtime DB subscriptions
+        document.addEventListener('DOMContentLoaded', async () => {
             selectTier('vip');
             updateOrderSummary();
+
+            await loadInitialRealtimeData();
+            subscribeGlobalRealtime();
+
+            const { data: { session } } = await sb.auth.getSession();
+            syncAuthUI(session?.user || null);
+            if (session?.user) {
+                await loadUserTickets();
+                subscribeUserTickets(session.user.id);
+            }
+
+            sb.auth.onAuthStateChange(async (event, nextSession) => {
+                const user = nextSession?.user || null;
+                syncAuthUI(user);
+
+                if (user && (window.location.hash.includes('access_token') || window.location.search.includes('code='))) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+
+                if (user) {
+                    await loadUserTickets();
+                    subscribeUserTickets(user.id);
+                } else {
+                    subscribeUserTickets(null);
+                }
+            });
         });
     </script>
 </body>

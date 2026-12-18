@@ -74,5 +74,13 @@ class TicketRegistrationTest extends TestCase
         $this->assertStringContainsString('Hirai Momo', $rendered);
         $this->assertStringContainsString('TWICE-JIS-2026-9999', $rendered);
     }
+
+    public function test_admin_page_loads_successfully(): void
+    {
+        $response = $this->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertSee('Ticket Admin');
+    }
 }
 
