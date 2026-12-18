@@ -1948,7 +1948,7 @@
 
         async function cancelActiveTicket() {
             if (!activeTicketOrder || !activeTicketOrder.id || !currentUser) return;
-            if (!confirm(`Cancel ticket ${activeTicketOrder.refNumber}? Seats will be released immediately in Realtime.`)) {
+            if (!confirm(`Cancel ticket ${activeTicketOrder.refNumber}? Seats will be released immediately.`)) {
                 return;
             }
             const btn = document.getElementById('cancelTicketBtn');
@@ -2009,7 +2009,7 @@
             const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Reserving in Realtime DB...';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Processing Reservation...';
 
             try {
                 const tier = TIER_DATA[selectedTierKey];
@@ -2049,7 +2049,7 @@
                     .single();
 
                 if (sbError) {
-                    alert('Realtime booking error: ' + sbError.message);
+                    alert('Booking error: ' + sbError.message);
                     return;
                 }
 
@@ -2095,7 +2095,7 @@
 
                 setTimeout(() => {
                     if (!emailSent) {
-                        alert('Ticket reserved in Realtime DB, but email delivery failed or was logged.');
+                        alert('Ticket reserved, but email delivery failed or was logged.');
                     } else {
                         alert(backendMessage);
                     }

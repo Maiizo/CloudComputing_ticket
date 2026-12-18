@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ticket Admin - Realtime Database</title>
+    <title>Ticket Admin</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * { box-sizing: border-box; }
@@ -45,25 +45,6 @@
             flex-wrap: wrap;
             color: #4b5563;
             font-size: 12px;
-        }
-        .status-tag {
-            display: inline-block;
-            padding: 2px 8px;
-            border: 1px solid #d1d5db;
-            border-radius: 3px;
-            background: #f9fafb;
-            font-size: 12px;
-            color: #374151;
-        }
-        .status-tag.connected {
-            border-color: #86efac;
-            background: #f0fdf4;
-            color: #166534;
-        }
-        .status-tag.error {
-            border-color: #fca5a5;
-            background: #fef2f2;
-            color: #991b1b;
         }
         .container {
             max-width: 1180px;
@@ -315,7 +296,6 @@
             <div class="topbar-left">
                 <h1>Ticket Admin</h1>
                 <a href="/" target="_blank">Open Storefront</a>
-                <span id="adminRtStatus" class="status-tag">Realtime: Connecting</span>
             </div>
             <div class="topbar-right">
                 <span id="adminUserEmail"></span>
@@ -541,21 +521,6 @@
             await sb.auth.signOut();
         }
 
-        function setAdminRtStatus(status) {
-            const el = document.getElementById('adminRtStatus');
-            if (!el) return;
-            if (status === 'SUBSCRIBED') {
-                el.textContent = 'Realtime: Connected';
-                el.className = 'status-tag connected';
-            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-                el.textContent = 'Realtime: Disconnected';
-                el.className = 'status-tag error';
-            } else {
-                el.textContent = 'Realtime: Connecting';
-                el.className = 'status-tag';
-            }
-        }
-
         async function fetchAllData() {
             const [regRes, tierRes] = await Promise.all([
                 sb.from('ticket_registrations').select('*').order('created_at', { ascending: false }),
@@ -607,7 +572,7 @@
                     renderTiers();
                     populateTierSelect();
                 })
-                .subscribe((status) => setAdminRtStatus(status));
+                .subscribe();
         }
 
         function renderRegistrations() {
