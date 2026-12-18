@@ -58,6 +58,7 @@ jobs:
             php artisan down || true
 
             # Pull latest code
+            git config --global --add safe.directory /home/eileencm-ticket/htdocs/ticket.eileencm.my.id || true
             git fetch origin ${{ github.ref_name }}
             git reset --hard origin/${{ github.ref_name }}
 
